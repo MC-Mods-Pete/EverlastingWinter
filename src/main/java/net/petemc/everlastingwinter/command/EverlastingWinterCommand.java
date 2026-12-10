@@ -1,16 +1,20 @@
 package net.petemc.everlastingwinter.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.petemc.everlastingwinter.EverlastingWinter;
 import net.petemc.everlastingwinter.config.MainConfig;
 import net.petemc.everlastingwinter.config.RuntimeOverrides;
@@ -21,15 +25,15 @@ public class EverlastingWinterCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		LiteralArgumentBuilder<CommandSourceStack> root = LiteralArgumentBuilder.<CommandSourceStack>literal("everlastingwinter")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
 
 		root.then(LiteralArgumentBuilder.<CommandSourceStack>literal("status").executes(EverlastingWinterCommand::status));
 
 		root.then(RequiredArgumentBuilder
-				.<CommandSourceStack, String>argument("option", StringArgumentType.word())
-				.suggests(EverlastingWinterCommand::suggestOptions)
+				.<CommandSourceStack, String>argument("option", StringArgument.word())
+				.suggests(SuggestionProviders.serverOnly(EverlastingWinterCommand::suggestOptions))
 				.then(RequiredArgumentBuilder
-						.<CommandSourceStack, String>argument("value", StringArgumentType.word())
+						.<CommandSourceStack, String>argument("value", StringArgument.word())
 						.executes(EverlastingWinterCommand::setGeneric)));
 
 		root.then(LiteralArgumentBuilder.<CommandSourceStack>literal("reset").executes(EverlastingWinterCommand::resetAll));
@@ -65,8 +69,8 @@ public class EverlastingWinterCommand {
 
 	private static int setGeneric(CommandContext<CommandSourceStack> ctx) {
 		CommandSourceStack source = ctx.getSource();
-		String option = StringArgumentType.getString(ctx, "option");
-		String value = StringArgumentType.getString(ctx, "value");
+		String option = StringArgument.getString(ctx, "option");
+		String value = StringArgument.getString(ctx, "value");
 
 		if ("listOfSnowBiomes".equals(option)) {
 			fail(source, "listOfSnowBiomes is read-only. Edit the config file to change the biome list.");
@@ -94,7 +98,7 @@ public class EverlastingWinterCommand {
 		return 1;
 	}
 
-	private static CompletableFuture<Suggestions> suggestOptions(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+	private static CompletableFuture<Suggestions> suggestOptions(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
 		for (String n : RuntimeOverrides.knownNames()) {
 			builder.suggest(n);
 		}
