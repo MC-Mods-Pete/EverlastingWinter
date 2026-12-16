@@ -1,6 +1,11 @@
 EverlastingWinter Changelog
 ===========================
 
+1.2.0-NeoForge-mc1.21.11
+------------------------
+New
+ - Now available for Minecraft 1.21.11
+
 1.2.0-NeoForge-mc26.1.2
 -----------------------
 New
