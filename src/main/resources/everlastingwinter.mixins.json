@@ -2,7 +2,7 @@
 	"required": true,
 	"minVersion": "0.7",
 	"package": "net.petemc.everlastingwinter.mixin",
-	"compatibilityLevel": "JAVA_25",
+	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"ServerWorldMixin",
 		"WorldMixin",
